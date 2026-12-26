@@ -119,7 +119,7 @@ docker compose --env-file deploy/ec2.env up -d
 
 Adaptive event scheduling: apply `migrations/008_adaptive_event_scheduling.sql` before deploying the new processor/scheduler contracts. It adds subject history snapshots, schedule event/subject references, revisions, revocation and pending-mutation state. Existing shared schedules retain revision zero and continue running. Update tenant prompt overrides and restart agents; deferred events replace standby (see migration 015). See `acp-server/README.md` for the output contracts and recovery behavior.
 
-Recipient preferences: apply `migrations/010_recipient_preferences.sql` before deploying the preferences portal. It adds per-recipient opt-outs, preferred channel and quiet hours keyed by the stable subject ID, and a `recipient_id` column on notification jobs. The engine records suppressed sends as `SUPPRESSED` attempt logs (excluded from channel metrics); jobs created before the migration carry no recipient and are not filtered. Rebuild portals with `./notify-ui/build-all.sh` so `/portals/preferences` is served.
+Apply `migrations/010_recipient_preferences.sql` for the original recipient fields and `recipient_id` on jobs. Jobs without that ID cannot use subject overrides. Follow the hierarchical preference rollout below before serving the current preferences portal.
 
 Multi-language templates: apply `migrations/011_template_languages.sql`. It adds a `language` (BCP 47 tag) to recipient preferences and to `message_templates`. When a recipient has a language, the template agent writes that event's copy in it and the template is stored as a separate per-language variant; existing templates remain the default copy. Tenant prompt overrides keep working because the language instruction is also sent in the request. Domain content values (brand copy such as `${PRIMARY_CTA_LABEL}`) are not translated.
 
@@ -141,3 +141,25 @@ docker compose --env-file deploy/ec2.env exec postgres psql -U notification_user
 Take a `pg_dump` before switching. On a fresh volume no extra step is needed.
 
 Standby removal: apply `migrations/015_remove_standby.sql` **before** deploying the release that removes standby; until it runs, the `event_capture` status check rejects `DEFERRED` and every deferred event fails. Standby is replaced by the `deferred` processor result: existing `STANDBY` captures become `DEFERRED`, and the `standby_event` table and `standby_until` column are dropped. Migration 014 is kept for history.
+
+## Hierarchical recipient preferences
+
+Apply [migration 018](migrations/018_hierarchical_recipient_preferences.sql) after 017 and before starting the updated services. Existing channel configurations become tenant defaults. A tenant can configure multiple providers for a channel and choose the default in `/portals/preferences` with the `secret:update` scope. The portal lists SDK registrations. Restart SDK clients to register their annotated events if needed.
+
+Send one stable subject ID per capture. Use separate captures for independent recipients. A derived event uses its own registration and overrides. Subject opt-outs apply to every event. Legacy global channel opt-outs still apply to newly registered events. The v2 editor converts legacy quiet hours into exclusions when saving a subject. **All priorities, including critical notifications, respect these delivery windows.**
+
+Use `GET /api/admin/v2/recipient-preferences/{subjectId}` to read the document and ETag. Send that ETag in `If-Match` for edits and deletes, or `-1` to create. Missing revisions return 428 and stale revisions return 412. Set tenant language and time zone at `/api/admin/v2/recipient-preference-defaults`. To preview, post a registered event ID, channel and UTC instant to `/api/admin/v2/recipient-preferences/{subjectId}/preview`. Include a full document as `draft` to evaluate unsaved changes.
+
+The worker checks current consent, time, language and provider before dispatch. `DEFERRED` indicates a pending occurrence and `SUPPRESSED` indicates a blocked or expired send. Quartz preserves occurrence identity for retries. Every `engine.preferences.sweep-ms` (default 60000), the engine rechecks up to `engine.preferences.batch-size` waiting retries (default 200) for earlier openings. Language changes require a template renderer and the original capture. The ACP server provides the renderer. A standalone engine without one holds jobs requiring new copy.
+
+
+## Durable notification dispatch
+
+1. Apply [migration 021](migrations/021_notification_dispatch.sql).
+2. Deploy the queue-capable release to every engine replica before enabling the queue. Stop legacy engine replicas and let their in-flight sends finish before the cutover.
+3. Set `NOTIFICATION_DISPATCH_ENABLED=true` on every engine replica. New direct API submissions and new or revised standard schedules use the PostgreSQL queue. Private delivery continues through its SDK request flow.
+4. To adopt existing standard schedules stored in Redis Quartz, set `NOTIFICATION_DISPATCH_SEED=true` during cutover. Startup stages each eligible schedule's next future occurrence. Remove the seed setting after cutover. Existing schedules without a live Quartz trigger can adopt the queue when revised.
+
+Keep dispatch enabled while queue-owned schedules are active. Their Quartz callbacks coexist with the queue for schedule visibility. An engine running with dispatch disabled would run the legacy callbacks.
+
+Inspect `UNCERTAIN` rows by tenant, job, occurrence, and result code and compare them with provider records before authorizing any resend. These rows stay parked while the provider outcome is unresolved. Standard DLQ replay reopens the existing queue row and skips recipients with committed successes. Keep a schedule revision's ownership rows while that revision is active. See the [dispatch design](notification-dispatch-design.md).

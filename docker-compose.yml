@@ -66,6 +66,8 @@ services:
       DB_PASSWORD: ${DB_PASSWORD}
       DDL_AUTO: update
       PUSH_ENABLED: ${PUSH_ENABLED:-true}
+      NOTIFICATION_DISPATCH_ENABLED: ${NOTIFICATION_DISPATCH_ENABLED:-false}
+      NOTIFICATION_DISPATCH_SEED: ${NOTIFICATION_DISPATCH_SEED:-false}
       NOTIFICATION_SECRETS_ENABLED: ${NOTIFICATION_SECRETS_ENABLED:-false}
       # Key-only: passed through when set in the env file, otherwise left unset so the
       # defaults in application.properties apply. An empty value would override them with a blank.
