@@ -157,9 +157,24 @@ The worker checks current consent, time, language and provider before dispatch. 
 
 1. Apply [migration 021](migrations/021_notification_dispatch.sql).
 2. Deploy the queue-capable release to every engine replica before enabling the queue. Stop legacy engine replicas and let their in-flight sends finish before the cutover.
-3. Set `NOTIFICATION_DISPATCH_ENABLED=true` on every engine replica. New direct API submissions and new or revised standard schedules use the PostgreSQL queue. Private delivery continues through its SDK request flow.
+3. Set `NOTIFICATION_DISPATCH_ENABLED=true` on every engine replica. New direct API submissions and new or revised standard schedules use the PostgreSQL queue. ID-only scheduled jobs request a fresh event capture from the SDK.
 4. To adopt existing standard schedules stored in Redis Quartz, set `NOTIFICATION_DISPATCH_SEED=true` during cutover. Startup stages each eligible schedule's next future occurrence. Remove the seed setting after cutover. Existing schedules without a live Quartz trigger can adopt the queue when revised.
 
 Keep dispatch enabled while queue-owned schedules are active. Their Quartz callbacks coexist with the queue for schedule visibility. An engine running with dispatch disabled would run the legacy callbacks.
 
 Inspect `UNCERTAIN` rows by tenant, job, occurrence, and result code and compare them with provider records before authorizing any resend. These rows stay parked while the provider outcome is unresolved. Standard DLQ replay reopens the existing queue row and skips recipients with committed successes. Keep a schedule revision's ownership rows while that revision is active. See the [dispatch design](notification-dispatch-design.md).
+
+
+## SDK scheduled captures
+
+Apply migrations 019 through 023 and deploy the SDK and server together. The engine publishes due capture requests on `notify-v1-scheduled-events.<clientId>` with the expected subject ID and channel. The provisioned SDK client needs access to its topic. Initial captures send canonical subject UUIDs and channels. A scheduled supplier or the client subject store resolves the destination for the follow-up capture, which the SDK posts to `/api/event`. The processor can dispatch, reschedule, or repress it. Migrate or cancel outstanding work from the old delivery flow before rolling back to an older SDK. The Java SDK stores destination bindings in memory by default. Rebuild those bindings after an SDK restart. Access receives subject IDs and revisions for mutations and deletions.
+
+## Delivery providers and channel fallback
+
+Apply [migration 024](migrations/024_provider_catalog_and_channel_fallback.sql) before deploying the engine. It registers providers used by existing connectors. The database enforces one connector per tenant, channel, and provider, and prevents deletion of a provider registration while a connector uses it.
+
+`GET /api/dispatcher/connectors` lists installed provider implementations and supported channels. Implement `NotificationProvider` and register it as an engine bean to add a delivery integration. `GET` and `POST /api/dispatcher/providers` list and create tenant registrations. `GET`, `PUT`, and `DELETE /api/dispatcher/providers/{provider}` read, rename, and remove them. Create accepts `provider` and `displayName`. Update accepts `displayName`. Reads require `dispatcher:read` and writes require `dispatcher:admin` and an idempotency key. Creating a connector implicitly registers its provider for existing channel clients.
+
+Enable durable dispatch to use channel fallback on `POST /api/dispatcher/jobs` or `/api/dispatcher/jobs/batch`. A job with `fallbacks` must identify a single recipient. Each ordered entry supplies an enabled tenant-owned `channelId`, channel-specific `template`, optional email `subject`, and matching `destination` object. Channels must be distinct. Fallback destinations use the existing direct-job recipient handling.
+
+Each alternative runs through the normal worker and current recipient preferences. The queue advances after a definitive provider rejection, exhausted throttling retries, or an unavailable channel. It preserves preference deferrals and stops on suppression, success, or an uncertain outcome. The predecessor records `CHANNEL_FALLBACK` and the activated alternative receives its own job ID for provider callbacks.
