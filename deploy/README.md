@@ -178,3 +178,13 @@ Apply [migration 024](migrations/024_provider_catalog_and_channel_fallback.sql) 
 Enable durable dispatch to use channel fallback on `POST /api/dispatcher/jobs` or `/api/dispatcher/jobs/batch`. A job with `fallbacks` must identify a single recipient. Each ordered entry supplies an enabled tenant-owned `channelId`, channel-specific `template`, optional email `subject`, and matching `destination` object. Channels must be distinct. Fallback destinations use the existing direct-job recipient handling.
 
 Each alternative runs through the normal worker and current recipient preferences. The queue advances after a definitive provider rejection, exhausted throttling retries, or an unavailable channel. It preserves preference deferrals and stops on suppression, success, or an uncertain outcome. The predecessor records `CHANNEL_FALLBACK` and the activated alternative receives its own job ID for provider callbacks.
+
+## Schedule trees
+
+Start with empty notification schedule tables and a fresh Quartz job store. Apply [migration 025](migrations/025_schedule_tree.sql) and deploy the tree trigger to every Quartz replica.
+
+Schedule mutations use `scheduleTree` for timing. An immediate add uses `scheduleTree: null`, and the engine stores a one-occurrence tree for the next second. Delayed adds and updates supply a tree object with `zone`, optional ISO-8601 `cadenceAnchor`, and `years`.
+
+Ranges use `[start, end)`. Siblings must be disjoint. A node with a nonzero delay or a frequency sets timing for its descendants until another node sets timing. Descendant windows restrict that cadence. An untimed leaf fires at the start of each matching window. Frequencies use elapsed seconds. When set, the shared cadence anchor applies to recurring nodes. Nonexistent local times are skipped, and repeated local times use the earlier offset.
+
+Quartz stores the custom trigger with its schedule snapshot. Where durable dispatch owns a schedule, the PostgreSQL queue seeds and advances occurrences using the same evaluator. Quartz skips missed recurring firings and resumes at the next occurrence. A missed one-time firing remains due.
