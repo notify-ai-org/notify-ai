@@ -1,0 +1,287 @@
+{
+  "WORK": {
+    "subjectId": "subject_example",
+    "revision": -1,
+    "optedOut": false,
+    "timeZone": "Asia/Kolkata",
+    "events": {
+      "event_work_urgent": {
+        "eventName": "WORK_URGENT",
+        "channels": {
+          "SMS": {"optedOut": true},
+          "WHATSAPP": {"optedOut": true},
+          "PUSH": {"optedOut": true},
+          "IN_APP": {"optedOut": true},
+          "WEBHOOK": {
+            "providerPref": {"provider": "WEBHOOK", "mode": "REQUIRE"}
+          }
+        }
+      },
+      "event_work_routine": {
+        "eventName": "WORK_ROUTINE",
+        "schedulePref": {
+          "includes": [
+            {
+              "id": "work-hours",
+              "times": [
+                {"start": "09:00", "end": "17:00"}
+              ],
+              "daysOfWeek": ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"]
+            }
+          ],
+          "excludes": []
+        },
+        "channels": {
+          "SMS": {"optedOut": true},
+          "WHATSAPP": {"optedOut": true},
+          "PUSH": {"optedOut": true},
+          "IN_APP": {"optedOut": true},
+          "WEBHOOK": {
+            "providerPref": {"provider": "WEBHOOK", "mode": "REQUIRE"}
+          }
+        }
+      }
+    }
+  },
+  "SLEEP": {
+    "subjectId": "subject_example",
+    "revision": -1,
+    "optedOut": false,
+    "timeZone": "Asia/Kolkata",
+    "events": {
+      "event_work_urgent": {
+        "eventName": "WORK_URGENT",
+        "schedulePref": {
+          "includes": [],
+          "excludes": [
+            {
+              "id": "sleep-hours",
+              "times": [
+                {"start": "22:00", "end": "07:00"}
+              ]
+            }
+          ]
+        }
+      },
+      "event_work_routine": {
+        "eventName": "WORK_ROUTINE",
+        "schedulePref": {
+          "includes": [],
+          "excludes": [
+            {
+              "id": "sleep-hours",
+              "times": [
+                {"start": "22:00", "end": "07:00"}
+              ]
+            }
+          ]
+        }
+      },
+      "event_booking_updated": {
+        "eventName": "BOOKING_UPDATED",
+        "schedulePref": {
+          "includes": [],
+          "excludes": [
+            {
+              "id": "sleep-hours",
+              "times": [
+                {"start": "22:00", "end": "07:00"}
+              ]
+            }
+          ]
+        }
+      },
+      "event_itinerary_changed": {
+        "eventName": "ITINERARY_CHANGED",
+        "schedulePref": {
+          "includes": [],
+          "excludes": [
+            {
+              "id": "sleep-hours",
+              "times": [
+                {"start": "22:00", "end": "07:00"}
+              ]
+            }
+          ]
+        }
+      },
+      "event_security_critical": {
+        "eventName": "SECURITY_CRITICAL",
+        "channels": {
+          "EMAIL": {"optedOut": true},
+          "WHATSAPP": {"optedOut": true},
+          "WEBHOOK": {"optedOut": true},
+          "IN_APP": {"optedOut": true}
+        }
+      }
+    }
+  },
+  "TRAVEL": {
+    "subjectId": "subject_example",
+    "revision": -1,
+    "optedOut": false,
+    "timeZone": "Asia/Kolkata",
+    "events": {
+      "event_booking_updated": {
+        "eventName": "BOOKING_UPDATED",
+        "channels": {
+          "WHATSAPP": {"optedOut": true},
+          "WEBHOOK": {"optedOut": true},
+          "IN_APP": {"optedOut": true}
+        }
+      },
+      "event_itinerary_changed": {
+        "eventName": "ITINERARY_CHANGED",
+        "channels": {
+          "WHATSAPP": {"optedOut": true},
+          "WEBHOOK": {"optedOut": true},
+          "IN_APP": {"optedOut": true}
+        }
+      },
+      "event_work_routine": {
+        "eventName": "WORK_ROUTINE",
+        "schedulePref": {
+          "includes": [
+            {
+              "id": "work-hours",
+              "times": [
+                {"start": "09:00", "end": "17:00"}
+              ],
+              "daysOfWeek": ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"]
+            }
+          ],
+          "excludes": []
+        },
+        "channels": {
+          "SMS": {"optedOut": true},
+          "WHATSAPP": {"optedOut": true},
+          "PUSH": {"optedOut": true},
+          "WEBHOOK": {"optedOut": true},
+          "IN_APP": {"optedOut": true}
+        }
+      },
+      "event_security_critical": {
+        "eventName": "SECURITY_CRITICAL",
+        "channels": {
+          "EMAIL": {"optedOut": true},
+          "WHATSAPP": {"optedOut": true},
+          "WEBHOOK": {"optedOut": true},
+          "IN_APP": {"optedOut": true}
+        }
+      }
+    }
+  },
+  "VACATION": {
+    "subjectId": "subject_example",
+    "revision": -1,
+    "optedOut": false,
+    "timeZone": "Asia/Kolkata",
+    "events": {
+      "event_work_routine": {
+        "eventName": "WORK_ROUTINE",
+        "schedulePref": {
+          "includes": [],
+          "excludes": [
+            {
+              "id": "vacation-april-10-through-17",
+              "years": [2027],
+              "months": [4],
+              "daysOfMonth": [10, 11, 12, 13, 14, 15, 16, 17]
+            }
+          ]
+        }
+      },
+      "event_work_urgent": {
+        "eventName": "WORK_URGENT",
+        "channels": {
+          "SMS": {"optedOut": true},
+          "WHATSAPP": {"optedOut": true},
+          "PUSH": {"optedOut": true},
+          "WEBHOOK": {"optedOut": true},
+          "IN_APP": {"optedOut": true}
+        }
+      },
+      "event_security_critical": {
+        "eventName": "SECURITY_CRITICAL",
+        "channels": {
+          "EMAIL": {"optedOut": true},
+          "WHATSAPP": {"optedOut": true},
+          "WEBHOOK": {"optedOut": true},
+          "IN_APP": {"optedOut": true}
+        }
+      }
+    }
+  },
+  "FOCUS": {
+    "subjectId": "subject_example",
+    "revision": -1,
+    "optedOut": false,
+    "timeZone": "Asia/Kolkata",
+    "events": {
+      "event_work_routine": {
+        "eventName": "WORK_ROUTINE",
+        "schedulePref": {
+          "includes": [],
+          "excludes": [
+            {
+              "id": "focus-hours",
+              "times": [
+                {"start": "09:00", "end": "11:00"}
+              ],
+              "daysOfWeek": ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"]
+            }
+          ]
+        }
+      },
+      "event_booking_updated": {
+        "eventName": "BOOKING_UPDATED",
+        "schedulePref": {
+          "includes": [],
+          "excludes": [
+            {
+              "id": "focus-hours",
+              "times": [
+                {"start": "09:00", "end": "11:00"}
+              ],
+              "daysOfWeek": ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"]
+            }
+          ]
+        }
+      },
+      "event_itinerary_changed": {
+        "eventName": "ITINERARY_CHANGED",
+        "schedulePref": {
+          "includes": [],
+          "excludes": [
+            {
+              "id": "focus-hours",
+              "times": [
+                {"start": "09:00", "end": "11:00"}
+              ],
+              "daysOfWeek": ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"]
+            }
+          ]
+        }
+      },
+      "event_work_urgent": {
+        "eventName": "WORK_URGENT",
+        "channels": {
+          "EMAIL": {"optedOut": true},
+          "SMS": {"optedOut": true},
+          "WHATSAPP": {"optedOut": true},
+          "PUSH": {"optedOut": true},
+          "WEBHOOK": {"optedOut": true}
+        }
+      },
+      "event_security_critical": {
+        "eventName": "SECURITY_CRITICAL",
+        "channels": {
+          "EMAIL": {"optedOut": true},
+          "WHATSAPP": {"optedOut": true},
+          "WEBHOOK": {"optedOut": true},
+          "IN_APP": {"optedOut": true}
+        }
+      }
+    }
+  }
+}

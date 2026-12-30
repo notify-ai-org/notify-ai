@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "tenantId": "tenant-1",
+  "asOf": "2026-12-30T05:00:00Z",
+  "window": {
+    "startInclusive": "2026-12-01T00:00:00Z",
+    "endExclusive": "2026-12-30T05:00:00Z"
+  },
+  "eventProfile": {
+    "eventId": "ADD_TO_CART",
+    "sentCount": 10,
+    "ackCount": 4,
+    "deferredCount": 2,
+    "userDefinedPriority": 5,
+    "relatedEvents": [
+      {
+        "eventId": "ABANDON_CART",
+        "relationship": "DERIVES"
+      }
+    ],
+    "actionDeadline": null,
+    "deferredCaptureCount": 2
+  },
+  "subjectProfile": {
+    "subjectId": "subject-1",
+    "mostFiredEvents": [
+      {
+        "eventId": "ADD_TO_CART",
+        "firedCount": 9
+      }
+    ],
+    "mostRespondedEvents": [],
+    "mostActiveChannel": null,
+    "semanticInterests": null,
+    "mostActiveHourIntervals": {
+      "timeZone": "Asia/Kolkata",
+      "intervals": [
+        {
+          "isoDayOfWeek": 3,
+          "startLocalTime": "09:00",
+          "endLocalTime": "10:00",
+          "meaningfulResponseCount": 4
+        }
+      ]
+    },
+    "currentLocation": null,
+    "recentNotifications": [
+      {
+        "notificationJobId": "job-1",
+        "eventCaptureId": "capture-1",
+        "eventId": "ABANDON_CART",
+        "channel": "PUSH",
+        "state": "DELIVERED",
+        "stateChangedAt": "2026-12-30T05:00:00Z",
+        "correlationId": "cart-1"
+      }
+    ],
+    "outstandingRelatedNotifications": [
+      {
+        "notificationJobId": "job-1",
+        "eventCaptureId": "capture-1",
+        "eventId": "ABANDON_CART",
+        "channel": "PUSH",
+        "state": "DELIVERED",
+        "stateChangedAt": "2026-12-30T05:00:00Z",
+        "correlationId": "cart-1"
+      }
+    ],
+    "secondsSinceLastMeaningfulResponse": null
+  },
+  "incompleteSample": false,
+  "channelProfiles": [
+    {
+      "channel": "PUSH",
+      "eventsDeliveredCount": 90,
+      "subjectsDeliveredCount": 30,
+      "subjectsRespondedCount": 18,
+      "mostActiveHourIntervals": {
+        "timeZone": "UTC",
+        "intervals": [
+          {
+            "isoDayOfWeek": 3,
+            "startLocalTime": "03:00",
+            "endLocalTime": "04:00",
+            "meaningfulResponseCount": 4
+          }
+        ]
+      },
+      "fallbackUsedCount": 8,
+      "fallbackSucceededCount": 6,
+      "fallbackSuccessRate": 0.75,
+      "attemptOutcomes": {
+        "succeededCount": 100,
+        "failedCount": 4,
+        "failureToSuccessRatio": 0.04
+      },
+      "timeToDeliveryMs": {
+        "sampleCount": 90,
+        "p50": 200,
+        "p95": 650,
+        "p99": 1800
+      },
+      "timeToMeaningfulResponseMs": null
+    }
+  ],
+  "providerProfiles": [
+    {
+      "providerId": "provider-1",
+      "health": {
+        "status": "UNKNOWN",
+        "observedAt": null
+      },
+      "channels": [
+        {
+          "channel": "PUSH",
+          "activeTenantCount": null,
+          "attemptOutcomes": {
+            "succeededCount": 100,
+            "failedCount": 4,
+            "failureToSuccessRatio": 0.04
+          },
+          "failuresByType": [
+            {
+              "failureType": "THROTTLED",
+              "failedCount": 4,
+              "failureRate": 0.038461538461538464
+            }
+          ],
+          "deliveryLatencyMs": {
+            "sampleCount": 90,
+            "p50": 200,
+            "p95": 650,
+            "p99": 1800
+          },
+          "capacity": null,
+          "deliveryReceiptCoverage": {
+            "eligibleAttemptCount": 100,
+            "withDeliveryReceiptCount": 92,
+            "coverageRate": 0.92
+          }
+        }
+      ]
+    }
+  ]
+}
